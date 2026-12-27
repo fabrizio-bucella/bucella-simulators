@@ -74,6 +74,8 @@
   td { text-align: right; padding: 7px 6px; border-top: 1px solid rgba(255,255,255,0.1); white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; }
   tr.on td { color: var(--jaune); }
+  .scope { display: block; width: 100%; height: 170px; background: #0c0c0c; border: 1px solid var(--border); border-radius: 1px; }
+  .scope-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
   .scroll { overflow-x: auto; }
   .note { font-size: 12px; line-height: 1.8; color: var(--muted); margin-top: 14px; }
   @media (max-width: 560px) { .card { padding: 16px; } .hide-s { display: none; } }
@@ -113,6 +115,17 @@
 <div class="cell"><div class="k">Écart</div><div class="v" id="r-c">—</div></div>
 </div>
 <p class="msg" id="msg">Touchez une note. Avec « Les deux ensemble », la même note est jouée dans les deux accords et on entend le battement.</p>
+</div>
+
+<div class="card">
+<p class="label">// L’oscilloscope</p>
+<canvas class="scope" id="scope" role="img" aria-label="Volume du son au cours du temps"></canvas>
+<div class="scope-axis"><span id="sc-l">il y a 8 s</span><span>volume du son au cours du temps</span><span>maintenant</span></div>
+<div class="row" style="margin-top:14px;">
+<button class="opt active" data-span="8">Fenêtre de 8 s</button>
+<button class="opt" data-span="2">Fenêtre de 2 s</button>
+</div>
+<p class="note">La courbe est mesurée sur le son réellement joué. Une note seule donne une bande lisse. Deux notes presque égales donnent une bande qui gonfle et se resserre, ce sont les battements. Pour bien les voir, activez « Tenir les notes ».</p>
 </div>
 
 <div class="card">
@@ -166,12 +179,15 @@
   function $(id) { return document.getElementById(id); }
 
   var tuning = 'T', hold = false, ctx = null, wave = null, voices = {}, timers = [], chainOn = false;
+  var bus = null, an = null, buf = null, hist = [], SPAN = 8, scaleMax = 0.05;
 
   function audio() {
     if (!ctx) {
       var AC = window.AudioContext || window.webkitAudioContext;
       ctx = new AC();
       wave = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.55, 0.3, 0.16, 0.08]));
+      bus = ctx.createGain(); an = ctx.createAnalyser(); an.fftSize = 2048; buf = new Float32Array(an.fftSize);
+      bus.connect(an); an.connect(ctx.destination);
     }
     if (ctx.state === 'suspended') ctx.resume();
   }
@@ -183,7 +199,7 @@
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(peak, t + 0.015);
     if (!sustain) g.gain.setTargetAtTime(0, t + 0.05, (dur || 2.4) / 4);
-    g.connect(ctx.destination);
+    g.connect(bus);
     var os = freqs.map(function (f) {
       var o = ctx.createOscillator(); o.setPeriodicWave(wave); o.frequency.value = f; o.connect(g); o.start(t); return o;
     });
@@ -310,7 +326,40 @@
   $('stop').addEventListener('click', stopAll);
   $('chain').addEventListener('click', chain);
 
-  buildKeyboard(); buildTable();
+  function scope() {
+    requestAnimationFrame(scope);
+    var now = performance.now() / 1000, a = 0;
+    if (an) { an.getFloatTimeDomainData(buf); for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i]); if (v > a) a = v; } }
+    hist.push([now, a]);
+    while (hist.length && hist[0][0] < now - 8.5) hist.shift();
+    var cv = $('scope'), r = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+    var c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h);
+    var mid = h / 2, t0 = now - SPAN, mx = 0.05, k;
+    for (k = 0; k < hist.length; k++) if (hist[k][0] >= t0 && hist[k][1] > mx) mx = hist[k][1];
+    scaleMax = Math.max(mx, scaleMax * 0.99);
+    c.strokeStyle = 'rgba(255,255,255,0.10)'; c.lineWidth = 1; c.beginPath();
+    for (var sx = 1; sx < SPAN; sx += (SPAN > 2 ? 1 : 0.5)) { var gx = Math.round(w * sx / SPAN) + 0.5; c.moveTo(gx, 0); c.lineTo(gx, h); }
+    c.moveTo(0, mid + 0.5); c.lineTo(w, mid + 0.5); c.stroke();
+    var pts = [];
+    for (k = 0; k < hist.length; k++) if (hist[k][0] >= t0) pts.push([(hist[k][0] - t0) / SPAN * w, hist[k][1] / scaleMax * (mid - 10)]);
+    if (pts.length > 1) {
+      c.beginPath(); c.moveTo(pts[0][0], mid - pts[0][1]);
+      for (k = 1; k < pts.length; k++) c.lineTo(pts[k][0], mid - pts[k][1]);
+      for (k = pts.length - 1; k >= 0; k--) c.lineTo(pts[k][0], mid + pts[k][1]);
+      c.closePath(); c.fillStyle = 'rgba(255,220,90,0.22)'; c.fill();
+      c.strokeStyle = '#ffdc5a'; c.lineWidth = 1.5; c.stroke();
+    }
+  }
+  [].forEach.call(document.querySelectorAll('[data-span]'), function (b) {
+    b.addEventListener('click', function () {
+      SPAN = +b.getAttribute('data-span');
+      [].forEach.call(document.querySelectorAll('[data-span]'), function (x) { x.classList.toggle('active', x === b); });
+      $('sc-l').textContent = 'il y a ' + SPAN + ' s';
+    });
+  });
+
+  buildKeyboard(); buildTable(); requestAnimationFrame(scope);
 })();
 </script>
 </body>
