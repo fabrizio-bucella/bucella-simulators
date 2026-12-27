@@ -18,6 +18,7 @@ Un dossier par simulateur, chacun contenant un `index.html` autonome et son `og-
 | `perpetuum-mobile-profbucella/` | https://perpetuum-mobile-profbucella.netlify.app/ | Sombre |
 | `transformee-fourier-profbucella/` | https://transformee-fourier-profbucella.netlify.app/ | Sombre |
 | `phyllotaxie-vogel-profbucella/` | https://phyllotaxie-vogel-profbucella.netlify.app/ | Sombre |
+| `clavier-bien-tempere-profbucella/` | https://clavier-bien-tempere-profbucella.netlify.app/ | Sombre |
 
 Tous les simulateurs partagent une charte commune : footer harmonisé, balises SEO/OG, lien retour Linktree, et un petit gag thématique dans chaque pied de page.
 

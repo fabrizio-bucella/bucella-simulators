@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="dark" name="color-scheme"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Le clavier bien tempéré · Simulateur de physique · Prof. Bucella</title>
+<meta content="Une octave de piano, deux accords : le tempérament égal du piano et les quintes justes de Pythagore. Écoutez le battement et le comma, touche par touche. Simulateur du Prof. Fabrizio Bucella, ULB." name="description"/>
+<meta content="Prof. Fabrizio Bucella" name="author"/>
+<meta content="physique, musique, simulateur, tempérament, comma pythagoricien, Prof. Bucella, ULB, science, lasciencepeuttout" name="keywords"/>
+<meta content="website" property="og:type"/>
+<meta content="Prof. Fabrizio Bucella" property="og:site_name"/>
+<meta content="Le clavier bien tempéré · Simulateur de physique · Prof. Bucella" property="og:title"/>
+<meta content="Une octave de piano, deux accords : le tempérament égal du piano et les quintes justes de Pythagore. Écoutez le battement et le comma, touche par touche. Simulateur du Prof. Fabrizio Bucella, ULB." property="og:description"/>
+<meta content="https://clavier-bien-tempere-profbucella.netlify.app/" property="og:url"/>
+<meta content="https://clavier-bien-tempere-profbucella.netlify.app/og-image.png" property="og:image"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Le clavier bien tempéré — Simulateur du Prof. Fabrizio Bucella" property="og:image:alt"/>
+<meta content="fr_FR" property="og:locale"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Le clavier bien tempéré · Simulateur de physique · Prof. Bucella" name="twitter:title"/>
+<meta content="Une octave de piano, deux accords : le tempérament égal du piano et les quintes justes de Pythagore. Écoutez le battement et le comma, touche par touche. Simulateur du Prof. Fabrizio Bucella, ULB." name="twitter:description"/>
+<meta content="https://clavier-bien-tempere-profbucella.netlify.app/og-image.png" name="twitter:image"/>
+<meta content="Le clavier bien tempéré — Simulateur du Prof. Fabrizio Bucella" name="twitter:image:alt"/>
+<meta content="@fabrizio_bucella" name="twitter:creator"/>
+<link href="https://clavier-bien-tempere-profbucella.netlify.app/" rel="canonical"/>
+<link href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;🎹&lt;/text&gt;&lt;/svg&gt;" rel="icon"/>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+  html, body { background-color: #0c0c0c; color: #f0ece8; }
+  :root {
+    color-scheme: dark;
+    --bg: #0c0c0c; --card: #1a1a1a; --border: rgba(255,255,255,0.22);
+    --text: #f0ece8; --muted: #aaa; --mid: #ccc; --jaune: #ffdc5a; --bleu: #7fb8ff;
+    --font: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font); min-height: 100vh; overflow-x: hidden; }
+  .container { max-width: 860px; margin: 0 auto; padding: 48px 20px 40px; }
+  header { text-align: center; margin-bottom: 40px; }
+  .eyebrow { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--mid); margin-bottom: 14px; }
+  h1 { font-size: clamp(1.7rem, 5vw, 2.8rem); font-weight: 700; line-height: 1.1; margin-bottom: 14px; }
+  .subtitle { color: var(--mid); font-size: 12px; letter-spacing: 0.04em; line-height: 1.9; }
+  .horizon { width: 40px; height: 1px; background: var(--border); margin: 18px auto 0; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 2px; padding: 22px; margin-bottom: 22px; }
+  .label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mid); margin-bottom: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .row + .label { margin-top: 20px; }
+  button.opt {
+    -webkit-appearance: none; appearance: none; background: var(--card); border: 1px solid var(--border);
+    color: var(--mid); font-family: var(--font); font-size: 12px; padding: 9px 14px; cursor: pointer;
+    border-radius: 1px; transition: all 0.15s; letter-spacing: 0.03em;
+  }
+  button.opt:hover { border-color: var(--text); color: var(--text); }
+  button.opt.active { border-color: var(--text); color: var(--bg); background: var(--text); }
+  button.go { background: var(--jaune); border-color: var(--jaune); color: #111; font-weight: 700; }
+  button.go:hover { color: #111; opacity: 0.88; }
+  .kb-wrap { position: relative; width: 100%; height: clamp(190px, 38vw, 280px); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .wk, .bk { position: absolute; top: 0; cursor: pointer; border-radius: 0 0 5px 5px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-family: var(--font); -webkit-tap-highlight-color: transparent; }
+  .wk { height: 100%; width: 12.5%; background: #f4f1ea; border: 1px solid #0c0c0c; color: #222; font-size: clamp(10px, 2.2vw, 13px); padding-bottom: 10px; }
+  .bk { height: 62%; width: 7.6%; background: #151515; border: 1px solid #555; color: #ddd; font-size: clamp(8px, 1.8vw, 11px); padding-bottom: 8px; z-index: 2; }
+  .wk.on { background: var(--jaune); }
+  .bk.on { background: #b8961f; color: #111; }
+  .wk small, .bk small { font-size: 0.78em; opacity: 0.6; }
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
+  .cell { border: 1px solid var(--border); padding: 12px 14px; border-radius: 1px; }
+  .cell .k { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .cell .v { font-size: 17px; font-weight: 700; }
+  .msg { font-size: 13px; line-height: 1.8; color: var(--mid); margin-top: 16px; min-height: 3.6em; }
+  .msg b { color: var(--jaune); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: right; font-weight: 400; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 6px 6px 10px; }
+  td { text-align: right; padding: 7px 6px; border-top: 1px solid rgba(255,255,255,0.1); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  tr.on td { color: var(--jaune); }
+  .scroll { overflow-x: auto; }
+  .note { font-size: 12px; line-height: 1.8; color: var(--muted); margin-top: 14px; }
+  @media (max-width: 560px) { .card { padding: 16px; } .hide-s { display: none; } }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<p class="eyebrow">Simulateur de physique musicale</p>
+<h1>Le clavier bien tempéré</h1>
+<p class="subtitle">Une octave de piano, deux accords.<br/>Le piano d’aujourd’hui et les quintes justes de Pythagore.</p>
+<div class="horizon"></div>
+</header>
+
+<div class="card">
+<p class="label">// Choisir l’accord</p>
+<div class="row" id="tun">
+<button class="opt active" data-t="T">Piano (tempéré)</button>
+<button class="opt" data-t="J">Quintes justes</button>
+<button class="opt" data-t="B">Les deux ensemble</button>
+</div>
+<p class="label">// Jouer</p>
+<div class="row">
+<button class="opt" id="hold">Tenir les notes</button>
+<button class="opt" id="stop">Tout arrêter</button>
+<button class="opt go" id="chain">▶ Empiler les douze quintes</button>
+</div>
+</div>
+
+<div class="card">
+<p class="label">// Le clavier, de do à do</p>
+<div class="kb-wrap" id="kb"></div>
+<div class="readout">
+<div class="cell"><div class="k">Note</div><div class="v" id="r-n">—</div></div>
+<div class="cell"><div class="k">Piano</div><div class="v" id="r-t">—</div></div>
+<div class="cell"><div class="k">Quintes justes</div><div class="v" id="r-j">—</div></div>
+<div class="cell"><div class="k">Écart</div><div class="v" id="r-c">—</div></div>
+</div>
+<p class="msg" id="msg">Touchez une note. Avec « Les deux ensemble », la même note est jouée dans les deux accords et on entend le battement.</p>
+</div>
+
+<div class="card">
+<p class="label">// Les douze notes</p>
+<div class="scroll">
+<table id="tb"><thead><tr><th>Note</th><th>Quinte n°</th><th class="hide-s">Rapport</th><th>Juste (Hz)</th><th>Piano (Hz)</th><th>Écart (cents)</th></tr></thead><tbody></tbody></table>
+</div>
+<p class="note">Les quintes justes sont empilées à partir du do (rapport 3/2 à chaque pas) et ramenées dans l’octave. La touche fa porte ici un mi dièse, onzième quinte. Un cent est un centième de demi-ton du piano. La de référence à 440 Hz.</p>
+</div>
+</div>
+
+<footer style="margin-top:28px;padding:32px 24px 24px;border-top:1px solid #2a2a2a;font-family:'Space Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.7;color:#c4c4c4;text-align:center;"><div style="margin-bottom: 18px; font-style: italic; font-size: 12px; opacity:0.8; color:#b8b8b8;">Douze quintes, sept octaves, un comma.</div>
+<div style="margin-bottom:8px;">
+<strong style="color:#f0ece8;font-weight:700;"><a href="https://www.instagram.com/fabrizio.bucella" style="text-decoration: none; color: inherit;">Prof. Fabrizio Bucella</a></strong>
+<span style="opacity:0.85;"> · ULB · Physicien</span>
+</div>
+<div style="margin-bottom:12px;">
+<span style="margin:0 6px;">#lasciencepeuttout</span>
+<span style="opacity:0.4;">·</span>
+<span style="margin:0 6px;">#salukes</span>
+</div>
+<div>
+<a href="https://linktr.ee/fabrizio.bucella" style="color:#d0d0d0;text-decoration:none;border-bottom:1px dotted #777;">← Tous mes simulateurs</a>
+</div>
+</footer>
+
+<script>
+(function () {
+  var DO = 261.6256;
+  var NOTES = [
+    { n: 'do', k: 0 }, { n: 'do♯', k: 7, b: 1 }, { n: 'ré', k: 2 }, { n: 'ré♯', k: 9, b: 1 },
+    { n: 'mi', k: 4 }, { n: 'fa', alt: 'mi♯', k: 11 }, { n: 'fa♯', k: 6, b: 1 }, { n: 'sol', k: 1 },
+    { n: 'sol♯', k: 8, b: 1 }, { n: 'la', k: 3 }, { n: 'la♯', k: 10, b: 1 }, { n: 'si', k: 5 },
+    { n: 'do', k: 0, oct: 1 }
+  ];
+  var WPOS = { 0: 0, 2: 1, 4: 2, 5: 3, 7: 4, 9: 5, 11: 6, 12: 7 };
+  var BPOS = { 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 };
+  var COMMA = Math.pow(3, 12) / Math.pow(2, 19);
+
+  NOTES.forEach(function (o, i) {
+    var num = Math.pow(3, o.k), den = 1;
+    while (num / den >= 2) den *= 2;
+    o.num = num; o.den = den;
+    o.rj = (num / den) * (o.oct ? 2 : 1);
+    o.rt = Math.pow(2, i / 12);
+    o.cents = 1200 * Math.log(o.rj / o.rt) / Math.LN2;
+  });
+
+  function fr(x, d) { return x.toFixed(d).replace('.', ','); }
+  function sp(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f'); }
+  function $(id) { return document.getElementById(id); }
+
+  var tuning = 'T', hold = false, ctx = null, wave = null, voices = {}, timers = [], chainOn = false;
+
+  function audio() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC();
+      wave = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.55, 0.3, 0.16, 0.08]));
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+
+  function startVoice(id, freqs, sustain, dur) {
+    audio();
+    stopVoice(id);
+    var g = ctx.createGain(), t = ctx.currentTime, peak = 0.22 / Math.sqrt(freqs.length);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.015);
+    if (!sustain) g.gain.setTargetAtTime(0, t + 0.05, (dur || 2.4) / 4);
+    g.connect(ctx.destination);
+    var os = freqs.map(function (f) {
+      var o = ctx.createOscillator(); o.setPeriodicWave(wave); o.frequency.value = f; o.connect(g); o.start(t); return o;
+    });
+    var v = { g: g, os: os };
+    voices[id] = v;
+    if (!sustain) {
+      v.to = setTimeout(function () { if (voices[id] === v) { killVoice(v); delete voices[id]; lit(id, false); } }, (dur || 2.4) * 1000);
+    }
+  }
+  function killVoice(v) {
+    try { v.g.gain.cancelScheduledValues(ctx.currentTime); v.g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); } catch (e) {}
+    var os = v.os; setTimeout(function () { os.forEach(function (o) { try { o.stop(); } catch (e) {} }); }, 250);
+    if (v.to) clearTimeout(v.to);
+  }
+  function stopVoice(id) { if (voices[id]) { killVoice(voices[id]); delete voices[id]; } }
+  function stopAll() {
+    Object.keys(voices).forEach(function (id) { stopVoice(id); lit(id, false); });
+    timers.forEach(clearTimeout); timers = []; chainOn = false;
+  }
+
+  function freqs(i) {
+    var o = NOTES[i], ft = DO * o.rt, fj = DO * o.rj;
+    return tuning === 'T' ? [ft] : tuning === 'J' ? [fj] : [ft, fj];
+  }
+  function lit(id, on) {
+    var el = document.querySelector('[data-i="' + id + '"]'); if (el) el.classList.toggle('on', !!on);
+    var tr = document.querySelector('tr[data-r="' + id + '"]'); if (tr) tr.classList.toggle('on', !!on);
+  }
+
+  function show(i) {
+    var o = NOTES[i], ft = DO * o.rt, fj = DO * o.rj, d = fj - ft;
+    $('r-n').textContent = o.n + (o.alt ? ' (' + o.alt + ')' : '') + (o.oct ? ' aigu' : '');
+    $('r-t').textContent = fr(ft, 2) + ' Hz';
+    $('r-j').textContent = fr(fj, 2) + ' Hz';
+    $('r-c').textContent = Math.abs(o.cents) < 0.005 ? '0 cent' : '+' + fr(o.cents, 2) + ' cents';
+    var m;
+    if (o.oct) m = 'Le do aigu est à l’octave du do de départ, la même dans les deux accords.';
+    else if (o.k === 0) m = 'Le do est le point de départ. Il est le même dans les deux accords.';
+    else {
+      m = 'La note juste est <b>' + fr(o.cents, 2) + ' cents</b> au-dessus de la note du piano, soit ' + o.k + ' fois 1,955 cent (' + o.k + (o.k > 1 ? ' quintes' : ' quinte') + ').';
+      if (tuning === 'B') m += ' Jouées ensemble, les deux notes donnent <b>' + fr(d, 2) + ' battement' + (d >= 2 ? 's' : '') + ' par seconde</b>.';
+    }
+    $('msg').innerHTML = m;
+  }
+
+  function press(i) {
+    if (chainOn) stopAll();
+    var id = String(i);
+    if (hold) {
+      if (voices[id]) { stopVoice(id); lit(id, false); }
+      else { startVoice(id, freqs(i), true); lit(id, true); }
+    } else { startVoice(id, freqs(i), false); lit(id, true); }
+    show(i);
+  }
+
+  function buildKeyboard() {
+    var kb = $('kb');
+    NOTES.forEach(function (o, i) {
+      var el = document.createElement('div');
+      el.setAttribute('data-i', i);
+      el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
+      el.setAttribute('aria-label', o.n + (o.oct ? ' aigu' : ''));
+      if (o.b) { el.className = 'bk'; el.style.left = (BPOS[i] * 12.5 - 3.8) + '%'; }
+      else { el.className = 'wk'; el.style.left = (WPOS[i] * 12.5) + '%'; }
+      el.innerHTML = '<span>' + o.n + '</span>' + (o.alt ? '<small>' + o.alt + '</small>' : '');
+      el.addEventListener('pointerdown', function (e) { e.preventDefault(); press(i); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(i); } });
+      kb.appendChild(el);
+    });
+  }
+
+  function buildTable() {
+    var tb = document.querySelector('#tb tbody');
+    NOTES.slice(0, 12).forEach(function (o, i) {
+      var tr = document.createElement('tr'); tr.setAttribute('data-r', i);
+      var rap = o.k === 0 ? '1' : sp(o.num) + ' / ' + sp(o.den);
+      tr.innerHTML = '<td>' + o.n + (o.alt ? ' (' + o.alt + ')' : '') + '</td><td>' + (o.k === 0 ? 'départ' : o.k) + '</td><td class="hide-s">' + rap +
+        '</td><td>' + fr(DO * o.rj, 2) + '</td><td>' + fr(DO * o.rt, 2) + '</td><td>' + (o.k === 0 ? '0' : '+' + fr(o.cents, 2)) + '</td>';
+      tb.appendChild(tr);
+    });
+  }
+
+  function chain() {
+    stopAll(); audio(); chainOn = true;
+    var order = NOTES.slice(0, 12).map(function (o, i) { return { i: i, k: o.k }; }).sort(function (a, b) { return a.k - b.k; });
+    var step = 620;
+    $('msg').innerHTML = 'Douze quintes à partir du do, ramenées dans l’octave.';
+    order.forEach(function (x, n) {
+      timers.push(setTimeout(function () {
+        var id = String(x.i); startVoice(id, freqs(x.i), false, 1.4); lit(id, true); show(x.i);
+        $('msg').innerHTML = (n === 0 ? 'Départ sur le do.' : 'Quinte n° ' + n + '. On arrive sur <b>' + NOTES[x.i].n + (NOTES[x.i].alt ? ' (' + NOTES[x.i].alt + ')' : '') + '</b>.');
+      }, n * step));
+    });
+    timers.push(setTimeout(function () {
+      var top = DO * 2, sid = DO * 2 * COMMA;
+      lit('12', true);
+      $('r-n').textContent = 'do aigu';
+      $('r-t').textContent = fr(top, 2) + ' Hz';
+      $('r-j').textContent = fr(sid, 2) + ' Hz';
+      $('r-c').textContent = '+' + fr(1200 * Math.log(COMMA) / Math.LN2, 2) + ' cents';
+      if (tuning === 'T') {
+        startVoice('12', [top], false, 3);
+        $('msg').innerHTML = 'Quinte n° 12. Sur le piano on retombe <b>exactement sur le do</b>. Chaque quinte a été raccourcie de 1,955 cent.';
+      } else {
+        startVoice('12', [top, sid], false, 6);
+        $('msg').innerHTML = 'Quinte n° 12. On arrive sur un si dièse à ' + fr(sid, 2) + ' Hz, <b>23,46 cents au-dessus du do</b> (' + fr(top, 2) + ' Hz). C’est le comma pythagoricien. Les deux notes ensemble donnent ' + fr(sid - top, 1) + ' battements par seconde.';
+      }
+      chainOn = false;
+    }, 12 * step));
+  }
+
+  [].forEach.call(document.querySelectorAll('#tun .opt'), function (b) {
+    b.addEventListener('click', function () {
+      var held = hold ? Object.keys(voices) : [];
+      stopAll(); tuning = b.getAttribute('data-t');
+      held.forEach(function (id) { startVoice(id, freqs(+id), true); lit(id, true); });
+      [].forEach.call(document.querySelectorAll('#tun .opt'), function (x) { var t = x.getAttribute('data-t'); x.classList.toggle('active', t === tuning || tuning === 'B'); });
+      $('msg').innerHTML = tuning === 'T' ? 'Accord du piano. Douze demi-tons égaux, toutes les quintes un peu trop courtes.' :
+        tuning === 'J' ? 'Accord par quintes justes. Toutes les quintes de la chaîne sont pures, de do à mi dièse.' :
+        'Les deux accords sont actifs. Chaque touche joue la note du piano et la note juste en même temps.';
+    });
+  });
+  $('hold').addEventListener('click', function () { hold = !hold; this.classList.toggle('active', hold); if (!hold) stopAll(); else $('msg').innerHTML = 'Les notes restent tenues. Touchez do puis sol pour comparer la quinte dans les deux accords. Touchez une note une seconde fois pour l’arrêter.'; });
+  $('stop').addEventListener('click', stopAll);
+  $('chain').addEventListener('click', chain);
+
+  buildKeyboard(); buildTable();
+})();
+</script>
+</body>
+</html>
