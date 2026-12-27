@@ -124,6 +124,7 @@
 <div class="row" style="margin-top:14px;">
 <button class="opt active" data-span="8">Fenêtre de 8 s</button>
 <button class="opt" data-span="2">Fenêtre de 2 s</button>
+<button class="opt" data-span="0.5">Fenêtre de 0,5 s</button>
 </div>
 <p class="note">La courbe est mesurée sur le son réellement joué. Une note seule donne une bande lisse. Deux notes presque égales donnent une bande qui gonfle et se resserre, ce sont les battements. Pour bien les voir, activez « Tenir les notes ».</p>
 </div>
@@ -179,7 +180,7 @@
   function $(id) { return document.getElementById(id); }
 
   var tuning = 'T', hold = false, ctx = null, wave = null, voices = {}, timers = [], chainOn = false;
-  var bus = null, an = null, buf = null, hist = [], SPAN = 8, scaleMax = 0.05;
+  var bus = null, an = null, buf = null, hist = [], SPAN = 8, scaleMax = 0.05, BLK = 256, blkPeak = 0, blkN = 0, lastT = null;
 
   function audio() {
     if (!ctx) {
@@ -328,9 +329,18 @@
 
   function scope() {
     requestAnimationFrame(scope);
-    var now = performance.now() / 1000, a = 0;
-    if (an) { an.getFloatTimeDomainData(buf); for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i]); if (v > a) a = v; } }
-    hist.push([now, a]);
+    var now = performance.now() / 1000;
+    if (an) {
+      // Le signal est decoupe en tranches de 256 echantillons (6 ms) : un battement rapide reste visible.
+      an.getFloatTimeDomainData(buf);
+      var sr = ctx.sampleRate, n = lastT === null ? BLK : Math.round((ctx.currentTime - lastT) * sr);
+      lastT = ctx.currentTime;
+      if (n > buf.length) n = buf.length;
+      for (var i = buf.length - n; i < buf.length; i++) {
+        var v = Math.abs(buf[i]); if (v > blkPeak) blkPeak = v;
+        if (++blkN === BLK) { hist.push([now - (buf.length - 1 - i) / sr, blkPeak]); blkPeak = 0; blkN = 0; }
+      }
+    } else hist.push([now, 0]);
     while (hist.length && hist[0][0] < now - 8.5) hist.shift();
     var cv = $('scope'), r = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
     if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
@@ -339,7 +349,7 @@
     for (k = 0; k < hist.length; k++) if (hist[k][0] >= t0 && hist[k][1] > mx) mx = hist[k][1];
     scaleMax = Math.max(mx, scaleMax * 0.99);
     c.strokeStyle = 'rgba(255,255,255,0.10)'; c.lineWidth = 1; c.beginPath();
-    for (var sx = 1; sx < SPAN; sx += (SPAN > 2 ? 1 : 0.5)) { var gx = Math.round(w * sx / SPAN) + 0.5; c.moveTo(gx, 0); c.lineTo(gx, h); }
+    var stp = SPAN > 2 ? 1 : (SPAN > 1 ? 0.5 : 0.1); for (var sx = stp; sx < SPAN - 1e-9; sx += stp) { var gx = Math.round(w * sx / SPAN) + 0.5; c.moveTo(gx, 0); c.lineTo(gx, h); }
     c.moveTo(0, mid + 0.5); c.lineTo(w, mid + 0.5); c.stroke();
     var pts = [];
     for (k = 0; k < hist.length; k++) if (hist[k][0] >= t0) pts.push([(hist[k][0] - t0) / SPAN * w, hist[k][1] / scaleMax * (mid - 10)]);
@@ -355,7 +365,7 @@
     b.addEventListener('click', function () {
       SPAN = +b.getAttribute('data-span');
       [].forEach.call(document.querySelectorAll('[data-span]'), function (x) { x.classList.toggle('active', x === b); });
-      $('sc-l').textContent = 'il y a ' + SPAN + ' s';
+      $('sc-l').textContent = 'il y a ' + String(SPAN).replace('.', ',') + ' s';
     });
   });
 
